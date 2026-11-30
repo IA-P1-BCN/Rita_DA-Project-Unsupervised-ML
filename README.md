@@ -1,118 +1,115 @@
-# 🧠 Taller de Aprendizaje Automático **No Supervisado**
+# 🧠 Unsupervised Machine Learning Workshop
 
-Este repositorio contiene un taller práctico de **machine learning no supervisado**: reducción de dimensionalidad (**PCA**, **t-SNE**), **clustering** (K-Means, Aglomerativo, GMM, DBSCAN) y **detección de anomalías** (Isolation Forest).
+![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat&logo=python&logoColor=white&labelColor=333)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-f7931e?style=flat&logo=scikitlearn&logoColor=white&labelColor=333)
+![Status](https://img.shields.io/badge/Status-In%20progress-e6b800?style=flat&labelColor=333)
+![Part](https://img.shields.io/badge/Part-1%20of%202-e63946?style=flat&labelColor=333)
 
-La novedad de esta versión es que el taller se divide en **dos notebooks complementarios**, cada uno con su propio dataset. La gracia está en el **contraste entre ambos**: un mismo conjunto de técnicas se comporta de forma muy distinta según el tipo de datos y según si tenemos o no una etiqueta de referencia.
+## 📋 Project Context
 
----
+Hands-on workshop on **unsupervised learning** from the AI Bootcamp at Factoría F5. It covers dimensionality reduction (PCA, t-SNE), clustering (K-Means, Agglomerative, GMM, DBSCAN) and anomaly detection (Isolation Forest).
 
-## 🗂️ Estructura del repositorio
+The workshop is split into two notebooks with two very different datasets. The point is the **contrast**: the same techniques behave differently depending on the type of data and on whether a reference label exists.
 
-| Notebook | Dataset | Tipo de datos | ¿Hay etiqueta? |
-|---|---|---|---|
-| [`workshop-clustering-Mushrooms.ipynb`](workshop-clustering-Mushrooms.ipynb) | [`data/mushrooms.csv`](data/mushrooms.csv) | Categóricos | Sí — `class` (solo para **validar**) |
-| [`workshop-clustering-creditcard.ipynb`](workshop-clustering-creditcard.ipynb) | [`data/credit_card.csv`](data/credit_card.csv) | Numéricos | No — segmentación **de verdad** |
+| Notebook | Dataset | Data type | Label? | Status |
+| --- | --- | --- | --- | --- |
+| [`workshop-clustering-Mushrooms.ipynb`](workshop-clustering-Mushrooms.ipynb) | [Mushroom Classification](https://www.kaggle.com/uciml/mushroom-classification) | Categorical | Yes, used **only to validate** | 🟡 In progress |
+| [`workshop-clustering-creditcard.ipynb`](workshop-clustering-creditcard.ipynb) | [Credit Card Dataset for Clustering](https://www.kaggle.com/datasets/arjunbhasin2013/ccdata) | Numerical | No | ⚪ Not started |
 
-> Hay que entregar **los dos notebooks**. No son independientes: la Parte 2 da por sabido lo aprendido en la Parte 1.
+## ✨ What I Have Built So Far (Part 1: Mushrooms)
 
----
+8,124 mushrooms described by 22 categorical features. The `class` label (edible / poisonous) is set aside and only used at the end to check how much real structure the clustering recovered without seeing it.
 
-## 🍄 Parte 1 — Setas (datos categóricos, *con* etiqueta)
+1. **EDA and cleaning:** found a hidden missing value (`'?'` in `stalk-root`, 2,480 rows, ~30%) that `isnull()` does not detect, imputed it with the mode (computed without the `'?'`), and dropped the constant column `veil-type`.
+2. **Encoding:** One-Hot Encoding with `pd.get_dummies`, from 21 text columns to 115 binary columns.
+3. **PCA in 2D:** visual separation between classes, but only ~30% of the variance is kept, so the centre looks mixed.
+4. **Supervised baseline:** Random Forest reaches 100% test accuracy, so the information is in the data. A loop over PCA components shows that **10 of 115** components are enough to keep that accuracy.
+5. **t-SNE:** clearer "islands", mostly of a single class, which confirms real group structure.
+6. **K-Means:** elbow and silhouette curves (no clear elbow, silhouette peaks at k=9). Final model with **k=2**.
+7. **Algorithm comparison:** K-Means, Agglomerative, GMM and DBSCAN with internal and external metrics.
+8. **Dendrogram:** two large families, each with two sub-groups.
 
-**Notebook:** [`workshop-clustering-Mushrooms.ipynb`](workshop-clustering-Mushrooms.ipynb) · **Dataset:** [`data/mushrooms.csv`](data/mushrooms.csv)
-🔗 [Mushroom Dataset (Kaggle)](https://www.kaggle.com/uciml/mushroom-classification) · [UCI](https://archive.ics.uci.edu/ml/datasets/Mushroom)
+## 📊 Key Results
 
-Cada fila es un hongo descrito con **~22 variables, todas categóricas** (forma, color, olor, etc.). La variable `class` es **binaria**: `e` (comestible) / `p` (venenoso).
+| Algorithm | Clusters | Silhouette | Davies-Bouldin | ARI |
+| --- | --- | --- | --- | --- |
+| K-Means | 2 | 0.261 | 1.69 | **0.617** |
+| Agglomerative (ward) | 2 | 0.259 | 1.70 | 0.609 |
+| GMM | 2 | 0.258 | 1.70 | 0.599 |
+| DBSCAN (eps=1.5) | 6 | **0.358** | **1.07** | 0.374 |
 
-La clave pedagógica: **tenemos etiqueta, pero el clustering NO la usa**. La reservamos *solo para validar* a posteriori cuánta estructura real ha recuperado el modelo sin haberla visto.
+K-Means also gives **NMI = 0.566**. One cluster is almost purely poisonous, while the other is mostly edible but still contains ~800 poisonous mushrooms.
 
-**Qué se trabaja:**
-- Carga, EDA y detección de nulos encubiertos (el valor `'?'`) y de columnas constantes (`veil-type`).
-- Imputación con la moda y **One-Hot Encoding** (`pd.get_dummies`).
-- **PCA** y **t-SNE** para visualizar un dataset de >100 dimensiones en 2D.
-- **Random Forest** como *línea base supervisada* (¿cuánta información hay realmente?) y estudio de cuántas componentes PCA bastan para mantener la precisión.
-- **Clustering**: K-Means (codo + *silhouette*), Aglomerativo (con **dendrograma**), GMM y DBSCAN.
-- Lección con **DBSCAN**: con datos categóricos one-hot, la **distancia importa** (euclídea vs **Jaccard**).
-- Validación con etiqueta: **Adjusted Rand Index (ARI)** y **NMI**.
-- **Isolation Forest** para detección de anomalías.
+## 💡 Lessons Learned
 
----
+- **Missing values are not always `NaN`.** A `'?'`, `'-'` or `'N/A'` is a string for pandas. Listing the unique values per column is how you catch them.
+- **Look vs. save.** `df.describe()` only shows a summary; `df = df.describe()` replaces your data with it. Assign only when you want to keep the change.
+- **Don't invent an order.** Encoding categories as 1, 2, 3 tells the model that "2" sits between "1" and "3". One-Hot avoids that.
+- **Data leakage:** `fit` only on train, `transform` on test. Otherwise the model has seen the exam. In clustering there is no test set, so fitting PCA on all the data is fine.
+- **A 2D plot is a summary, not the full picture.** Always check the explained variance.
+- **t-SNE is for looking, not for modelling.** Its axes and distances have no meaning.
+- **Metrics help, they don't decide.** Silhouette preferred k=9 because of sub-groups, but the problem has two classes, so k=2. Domain knowledge wins.
+- **ARI and NMI compare groupings, not names.** Swapping cluster 0 and 1 doesn't change them, and they can only be used when a true label exists.
+- **A high internal metric does not mean useful clusters.** DBSCAN had the best silhouette and the worst ARI: six compact groups that don't match edible vs. poisonous.
+- **Clustering finds structure but is not a decision tool on its own.** Eating "the edible cluster" would mean about 1 in 6 mushrooms is poisonous.
+- **Consistency builds confidence.** t-SNE, the silhouette curve, DBSCAN and the dendrogram all tell the same story: two families with sub-groups.
 
-## 💳 Parte 2 — Tarjetas de crédito (datos numéricos, *sin* etiqueta)
+## 🛠️ Technical Decisions
 
-**Notebook:** [`workshop-clustering-creditcard.ipynb`](workshop-clustering-creditcard.ipynb) · **Dataset:** [`data/credit_card.csv`](data/credit_card.csv)
-🔗 [Credit Card Dataset for Clustering (Kaggle)](https://www.kaggle.com/datasets/arjunbhasin2013/ccdata)
+- **Mode imputation instead of dropping rows:** dropping the `'?'` rows would lose ~30% of the data, while those rows have the other 21 features complete.
+- **Clustering on 10 PCA components (`X_red`) instead of 115 one-hot columns:** the Random Forest experiment showed that 10 components keep all the useful information. It also removes noise, speeds up the algorithms and makes Euclidean distance more meaningful.
+- **`n_init=10` in K-Means and a fixed `RANDOM_STATE = 42`:** results are stable and reproducible.
+- **Reusable `evaluate()` function:** returns one table row per algorithm. Ground-truth metrics are optional, so the same function works in Part 2 where there is no label.
 
-Comportamiento de uso de ~9.000 titulares de tarjeta durante 6 meses, con **17 variables numéricas** (saldo, compras, adelantos de efectivo, límite, pagos…).
+## 🏗️ Tech Stack
 
-La clave pedagógica: **aquí NO hay etiqueta**. Es aprendizaje no supervisado «de verdad»: no se puede calcular ARI porque no existe una verdad de referencia. El éxito se mide con **métricas internas** y, sobre todo, con la **interpretabilidad** de los segmentos. El objetivo es **segmentar clientes** para una estrategia de marketing.
+- **Python 3.11**, managed with a conda environment
+- **pandas**, **NumPy**: data handling
+- **Matplotlib**, **Seaborn**: visualisation
+- **scikit-learn**: PCA, t-SNE, clustering, Random Forest, Isolation Forest and metrics
+- **SciPy**: `linkage` and `dendrogram`
 
-**Qué se trabaja:**
-- Carga, EDA y tratamiento de nulos (imputación con la **mediana**, más robusta en datos sesgados).
-- Observación del **sesgo** típico de datos financieros (histogramas).
-- **Escalado** (`StandardScaler`) — imprescindible cuando las variables tienen escalas muy distintas.
-- **PCA**: varianza explicada acumulada (*scree plot*) y proyección a 2D (aquí los datos son una **nube continua**, no grupos separados).
-- **Clustering**: K-Means (codo + *silhouette*), Aglomerativo (dendrograma), GMM y DBSCAN.
-- Validación **sin etiqueta**: *silhouette*, *Davies-Bouldin* y *Calinski-Harabasz*.
-- Visualización de los segmentos con **t-SNE**.
-- **Interpretación de perfiles** (heatmap de medias por cluster) → nombrar los segmentos en términos de negocio (VIP, riesgo, poco activos…). **Este es el entregable del caso.**
-- **Isolation Forest** para detectar clientes atípicos.
+## 📁 Project Structure
 
----
+```text
+IA-Project-Unsupervised-ML/
+├── data/
+│   ├── mushrooms.csv
+│   └── credit_card.csv
+├── workshop-clustering-Mushrooms.ipynb     # Part 1: categorical data, with label
+├── workshop-clustering-creditcard.ipynb    # Part 2: numerical data, no label
+└── README.md
+```
 
-## 🧩 ¿Por qué dos datasets?
+## 🚀 Run Locally
 
-| | 🍄 Setas | 💳 Tarjetas |
-|---|---|---|
-| Variables | Categóricas | Numéricas |
-| Preprocesado clave | One-Hot Encoding | Escalado / imputación |
-| Etiqueta | Sí (solo validar) | **No** |
-| Cómo se valida | ARI / NMI (vs etiqueta) | Métricas internas + interpretabilidad |
-| Estructura | Grupos separables | Nube continua |
-| Distancia | Jaccard > euclídea | Euclídea sobre datos escalados |
+```bash
+git clone https://github.com/IA-P1-BCN/Rita_DA-Project-Unsupervised-ML.git
+cd Rita_DA-Project-Unsupervised-ML
+conda create -n unsupervised python=3.11 pandas numpy matplotlib seaborn scikit-learn scipy jupyter -y
+conda activate unsupervised
+jupyter notebook
+```
 
-**Conclusión transversal:** no hay un algoritmo ni una métrica que gane siempre. El acierto está en elegir el preprocesado, la distancia y la forma de validar **según el tipo de datos y el problema**.
+Open the notebooks in order: Part 1 (mushrooms) first, then Part 2 (credit cards). The data is read from the `data/` folder with relative paths.
 
----
+## 🗺️ Next Steps
 
-## 🔧 Tecnologías
+**Part 1 (remaining):**
 
-- Python · Pandas · NumPy
-- Seaborn · Matplotlib (y opcionalmente Plotly)
-- Scikit-learn: `PCA`, `TSNE`, `KMeans`, `AgglomerativeClustering`, `GaussianMixture`, `DBSCAN`, `IsolationForest`, `RandomForestClassifier` y métricas de clustering
-- *(Opcional, para ir más allá)* `umap-learn`, `hdbscan`, `mlxtend`, SciPy (`linkage` / `dendrogram`)
+- DBSCAN with Euclidean vs. **Jaccard** distance, sweeping several `eps` values
+- Final side-by-side plot: K-Means clusters vs. true label
+- Anomaly detection with **Isolation Forest**
+- Written conclusions for each block
 
----
+**Part 2 (credit cards):**
 
-## 📊 Evaluación
+- Median imputation, scaling and a PCA scree plot
+- Customer segmentation validated only with internal metrics
+- Business interpretation of each segment (cluster profile heatmap)
 
-Se evaluarán las siguientes competencias **en ambos notebooks**:
+## 👩‍💻 Authors
 
-**Competencia: Evaluar conjuntos de datos con herramientas de análisis y visualización**
-- ✅ Uso y gestión de formato `.csv`
-- ✅ Limpieza y preprocesado de datos
-- ✅ Visualización de datos (Seaborn, Matplotlib, Plotly)
-- ✅ Análisis exploratorio detallado (EDA)
-- ✅ Técnicas de preprocesado (normalización, escalado, label/one-hot encoding)
-- ✅ Técnicas avanzadas de limpieza (atípicos, imputación de faltantes)
-- ✅ Técnicas de reducción de dimensionalidad (PCA, t-SNE)
+**Rita Pereira**, Data Analyst, AI Bootcamp at Factoría F5.
 
-**Competencia: Aplicar algoritmos de ML según el problema**
-- ✅ Seleccionar las variables útiles y descartar las que no aportan
-- ✅ Reconocer un caso de aprendizaje no supervisado
-- ✅ Aplicar modelos de clustering
-- ✅ Distinguir regresión / clasificación / clustering
-- ✅ Separación de datos en train/test (Parte 1)
-- ✅ Uso de modelos de *ensemble* (RandomForest como baseline en la Parte 1)
-- ✅ Interpretación y validación de los resultados (ARI/NMI y métricas internas)
-
----
-
-## 🚀 Cómo empezar
-
-1. Clona el repositorio.
-2. Los datasets están en la carpeta [`data/`](data/) (`data/mushrooms.csv` y `data/credit_card.csv`); al leerlos usa esa ruta, p. ej. `pd.read_csv("data/mushrooms.csv")`.
-3. Abre cada notebook (Jupyter / VS Code) y **completa las celdas marcadas con comentarios** (`# ...`). Las celdas traen pistas, no la solución.
-4. Empieza por la **Parte 1 (setas)** y luego haz la **Parte 2 (tarjetas)**.
-
-> 💡 Cada notebook termina con una sección **«Para ir más allá»** con extensiones opcionales (UMAP, HDBSCAN, reglas de asociación, ingeniería de KPIs…) para quien quiera profundizar.
+Workshop brief and datasets provided by Factoría F5. Data sources: [UCI Mushroom](https://archive.ics.uci.edu/ml/datasets/Mushroom) and [Kaggle CC General](https://www.kaggle.com/datasets/arjunbhasin2013/ccdata).
