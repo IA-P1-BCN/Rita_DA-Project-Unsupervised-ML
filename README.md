@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat&logo=python&logoColor=white&labelColor=333)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-f7931e?style=flat&logo=scikitlearn&logoColor=white&labelColor=333)
 ![Status](https://img.shields.io/badge/Status-In%20progress-e6b800?style=flat&labelColor=333)
-![Part](https://img.shields.io/badge/Part-1%20of%202-e63946?style=flat&labelColor=333)
+![Progress](https://img.shields.io/badge/Progress-Part%201%20done%2C%20Part%202%20next-e63946?style=flat&labelColor=333)
 
 ## 📋 Project Context
 
@@ -13,10 +13,10 @@ The workshop is split into two notebooks with two very different datasets. The p
 
 | Notebook | Dataset | Data type | Label? | Status |
 | --- | --- | --- | --- | --- |
-| [`workshop-clustering-Mushrooms.ipynb`](workshop-clustering-Mushrooms.ipynb) | [Mushroom Classification](https://www.kaggle.com/uciml/mushroom-classification) | Categorical | Yes, used **only to validate** | 🟡 In progress |
+| [`workshop-clustering-Mushrooms.ipynb`](workshop-clustering-Mushrooms.ipynb) | [Mushroom Classification](https://www.kaggle.com/uciml/mushroom-classification) | Categorical | Yes, used **only to validate** | ✅ Done |
 | [`workshop-clustering-creditcard.ipynb`](workshop-clustering-creditcard.ipynb) | [Credit Card Dataset for Clustering](https://www.kaggle.com/datasets/arjunbhasin2013/ccdata) | Numerical | No | ⚪ Not started |
 
-## ✨ What I Have Built So Far (Part 1: Mushrooms)
+## ✨ Part 1: Mushrooms
 
 8,124 mushrooms described by 22 categorical features. The `class` label (edible / poisonous) is set aside and only used at the end to check how much real structure the clustering recovered without seeing it.
 
@@ -28,6 +28,10 @@ The workshop is split into two notebooks with two very different datasets. The p
 6. **K-Means:** elbow and silhouette curves (no clear elbow, silhouette peaks at k=9). Final model with **k=2**.
 7. **Algorithm comparison:** K-Means, Agglomerative, GMM and DBSCAN with internal and external metrics.
 8. **Dendrogram:** two large families, each with two sub-groups.
+9. **DBSCAN distance comparison:** Euclidean on the PCA components vs. **Jaccard** on the binary one-hot data, sweeping several `eps` values. Jaccard recovers the structure better.
+10. **Final plot:** K-Means clusters and true label side by side on the same PCA projection.
+11. **Anomaly detection:** Isolation Forest flags the 5% most unusual mushrooms.
+12. **Written interpretation:** a Markdown cell after every block and a final conclusions section.
 
 ## 📊 Key Results
 
@@ -38,7 +42,16 @@ The workshop is split into two notebooks with two very different datasets. The p
 | GMM | 2 | 0.258 | 1.70 | 0.599 |
 | DBSCAN (eps=1.5) | 6 | **0.358** | **1.07** | 0.374 |
 
-K-Means also gives **NMI = 0.566**. One cluster is almost purely poisonous, while the other is mostly edible but still contains ~800 poisonous mushrooms.
+K-Means also gives **NMI = 0.566**. One cluster is almost purely poisonous (3,100 poisonous, 55 edible), while the other is mostly edible but still contains 816 poisonous mushrooms.
+
+**DBSCAN: Euclidean vs. Jaccard distance** (best `eps` for each)
+
+| Distance | Data | Best eps | Clusters | Noise | ARI |
+| --- | --- | --- | --- | --- | --- |
+| Euclidean | 10 PCA components | 1.5 | 6 | 0 | 0.374 |
+| Jaccard | Binary one-hot | 0.4 | 5 | 8 | **0.443** |
+
+**Isolation Forest** (`contamination=0.05`): 407 anomalies, of which 324 are edible and 83 poisonous. Unusual mushrooms are not more dangerous.
 
 ## 💡 Lessons Learned
 
@@ -52,6 +65,9 @@ K-Means also gives **NMI = 0.566**. One cluster is almost purely poisonous, whil
 - **ARI and NMI compare groupings, not names.** Swapping cluster 0 and 1 doesn't change them, and they can only be used when a true label exists.
 - **A high internal metric does not mean useful clusters.** DBSCAN had the best silhouette and the worst ARI: six compact groups that don't match edible vs. poisonous.
 - **Clustering finds structure but is not a decision tool on its own.** Eating "the edible cluster" would mean about 1 in 6 mushrooms is poisonous.
+- **With categorical data, the distance matters.** Euclidean distance counts shared zeros as similarity; Jaccard ignores them and only compares what two mushrooms actually have.
+- **DBSCAN is very sensitive to `eps`.** Too small gives hundreds of tiny groups and lots of noise; too large chains different classes together and the ARI drops to almost 0.
+- **Unusual is not the same as dangerous.** Isolation Forest finds rare mushrooms, and 80% of them are edible. The contamination rate is my decision, not the algorithm's.
 - **Consistency builds confidence.** t-SNE, the silhouette curve, DBSCAN and the dendrogram all tell the same story: two families with sub-groups.
 
 ## 🛠️ Technical Decisions
@@ -94,13 +110,6 @@ jupyter notebook
 Open the notebooks in order: Part 1 (mushrooms) first, then Part 2 (credit cards). The data is read from the `data/` folder with relative paths.
 
 ## 🗺️ Next Steps
-
-**Part 1 (remaining):**
-
-- DBSCAN with Euclidean vs. **Jaccard** distance, sweeping several `eps` values
-- Final side-by-side plot: K-Means clusters vs. true label
-- Anomaly detection with **Isolation Forest**
-- Written conclusions for each block
 
 **Part 2 (credit cards):**
 
